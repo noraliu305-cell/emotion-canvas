@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emotion Canvas</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #e0e7ff;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #b45309;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 46%, #ffffff 100%);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(226,232,240,0.9);
+    }
+
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #475569;
+    }
+
+    nav a:hover { color: var(--primary); }
+
+    .button {
+      border: 0;
+      background: var(--primary);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: 0.18s ease;
+      font: inherit;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(79,70,229,0.18);
+    }
+
+    .button.secondary {
+      background: white;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .button.soft {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+
+    .button.danger {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .button.success {
+      background: #d1fae5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 72px 22px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.04);
+    }
+
+    h2 {
+      font-size: clamp(36px, 7vw, 68px);
+      line-height: 0.96;
+      letter-spacing: -0.06em;
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin: 8px 0 0;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+      margin: 24px 0 30px;
+      max-width: 700px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(226,232,240,0.92);
+      border-radius: 32px;
+      box-shadow: 0 22px 55px rgba(15,23,42,0.07);
+    }
+
+    .hero-card { padding: 24px; }
+
+    .feature-grid {
+      background: linear-gradient(135deg, #e0e7ff, #ffffff 48%, #fce7f3);
+      border-radius: 26px;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      min-height: 140px;
+      box-shadow: 0 10px 22px rgba(15,23,42,0.04);
+    }
+
+    .mini-card span { font-size: 26px; }
+    .mini-card h3 { margin: 14px 0 8px; }
+    .mini-card p, .card p { color: var(--muted); line-height: 1.62; margin: 0; }
+
+    .status-banner {
+      max-width: 1180px;
+      margin: 24px auto 0;
+      padding: 0 22px;
+    }
+
+    .status-inner {
+      border: 1px solid #c7d2fe;
+      background: rgba(255,255,255,0.9);
+      color: #3730a3;
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mission {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .mission .card {
+      padding: 26px;
+      box-shadow: 0 10px 35px rgba(15,23,42,0.045);
+    }
+
+    .label {
+      color: var(--primary);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .draw-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 28px;
+      margin-top: 32px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 24px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tool-button {
+      border: 1px solid var(--border);
+      background: white;
+      color: #334155;
+      padding: 10px 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 800;
+      font: inherit;
+    }
+
+    .tool-button.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 7px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid white;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .swatch.active { box-shadow: 0 0 0 3px #111827; }
+
+    .canvas-wrap {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,0.03);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 430px;
+      touch-action: none;
+      cursor: crosshair;
+      background: white;
+    }
+
+    .side-card { padding: 26px; }
+
+    label {
+      display: block;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-top: 8px;
+      font: inherit;
+      outline: none;
+      background: white;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79,70,229,0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .gallery-grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .art-card { overflow: hidden; }
+
+    .art-image {
+      height: 238px;
+      background: linear-gradient(135deg, #f1f5f9, #eef2ff);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .art-image img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.08);
+    }
+
+    .placeholder-art {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: white;
+      position: relative;
+      box-shadow: inset 0 0 0 1px var(--border);
+      overflow: hidden;
+    }
+
+    .placeholder-art:before {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border: 14px solid #c7d2fe;
+      border-radius: 50%;
+      top: 35px;
+      left: 30px;
+    }
+
+    .placeholder-art:after {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 150px;
+      background: #fbcfe8;
+      border-radius: 80px;
+      top: 45px;
+      right: 42px;
+      transform: rotate(15deg);
+    }
+
+    .art-body { padding: 22px; }
+    .art-body h3 { margin: 0 0 8px; font-size: 20px; }
+
+    .guess-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .guess-row input {
+      margin: 0;
+      min-width: 0;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      background: #eef2ff;
+      color: #4338ca;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .answer {
+      display: none;
+      margin-top: 12px;
+      font-weight: 900;
+      color: #4338ca;
+    }
+
+    .moderation-layout {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .review-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px;
+      min-height: 180px;
+    }
+
+    .pending-item {
+      display: flex;
+      gap: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .pending-item img {
+      width: 130px;
+      height: 88px;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: white;
+    }
+
+    .admin-login {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .admin-login input { margin: 0; }
+
+    .empty-state {
+      background: white;
+      padding: 18px;
+      border-radius: 18px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #0f172a;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(15,23,42,0.2);
+      z-index: 100;
+      transition: 0.3s ease;
+      font-weight: 800;
+      max-width: calc(100vw - 40px);
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      padding: 34px 22px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.75);
+    }
+
+    @media (max-width: 960px) {
+      nav { display: none; }
+      .hero, .draw-layout, .moderation-layout { grid-template-columns: 1fr; }
+      .mission, .gallery-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr; }
+      canvas { height: 360px; }
+      .status-inner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+          <h1>Emotion Canvas</h1>
+          <p>Draw it. Share it. Let others feel it.</p>
+        </div>
+      </div>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#draw">Draw</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#admin">Admin</a>
+      </nav>
+      <a class="button" href="#draw">Start Drawing</a>
+    </div>
+  </header>
+
+  <div class="status-banner">
+    <div class="status-inner">
+      <span id="connectionStatus">Checking database connection...</span>
+      <span>Shared database version</span>
+    </div>
+  </div>
+
+  <main>
+    <section id="home" class="hero">
+      <div>
+        <div class="pill">♡ Anonymous emotional art project</div>
+        <h2>A calm space to draw feelings that are hard to say.</h2>
+        <p class="lead">Emotion Canvas lets people create anonymous drawings of emotions, submit them to a moderated public gallery, and invite others to guess what feeling is hidden inside the artwork.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="button" href="#draw">Draw Your Emotion</a>
+          <a class="button secondary" href="#gallery">Explore Gallery</a>
+        </div>
+      </div>
+
+      <div class="card hero-card">
+        <div class="feature-grid">
+          <div class="mini-card">
+            <span>✎</span>
+            <h3>Create</h3>
+            <p>Use simple marker tools to draw an emotion directly on the website.</p>
+          </div>
+          <div class="mini-card">
+            <span>☁</span>
+            <h3>Save Online</h3>
+            <p>Submissions go to a real cloud database so all visitors can see approved posts.</p>
+          </div>
+          <div class="mini-card">
+            <span>👁</span>
+            <h3>Guess</h3>
+            <p>Viewers guess the hidden emotion before revealing the original answer.</p>
+          </div>
+          <div class="mini-card">
+            <span>🛡</span>
+            <h3>Review</h3>
+            <p>An admin review queue keeps anonymous posts safer before they go public.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="mission">
+        <div class="card">
+          <h3>Mission</h3>
+          <p>To build empathy by giving people a safe, anonymous, and creative way to express emotions through visual language.</p>
+        </div>
+        <div class="card">
+          <h3>How it works</h3>
+          <p>Draw a feeling, name it, submit it anonymously, then let others interpret what they see before the emotion is revealed.</p>
+        </div>
+        <div class="card">
+          <h3>Why it matters</h3>
+          <p>Sometimes feelings are hard to explain with words. Drawing creates a softer way to communicate and understand others.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="draw">
+      <div>
+        <div class="label">Draw Your Emotion</div>
+        <h2 class="section-title">Create an anonymous feeling drawing</h2>
+        <p class="lead">Use the marker, colors, brush size, eraser, undo, and clear tools. Then submit it with a title and hidden emotion.</p>
+      </div>
+
+      <div class="draw-layout">
+        <div class="card" style="padding:18px;">
+          <div class="toolbar">
+            <button class="tool-button active" id="markerBtn">✎ Marker</button>
+            <button class="tool-button" id="eraserBtn">⌫ Eraser</button>
+            <div class="swatches" id="swatches"></div>
+            <label style="margin:0; display:flex; align-items:center; gap:8px; background:white; border:1px solid var(--border); padding:9px 12px; border-radius:16px;">
+              Size
+              <input id="brushSize" type="range" min="2" max="30" value="8" style="width:90px; margin:0;" />
+            </label>
+            <button class="tool-button" id="undoBtn">↶ Undo</button>
+            <button class="tool-button" id="clearBtn">🗑 Clear</button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="drawingCanvas" width="900" height="560"></canvas>
+          </div>
+        </div>
+
+        <div class="card side-card">
+          <h3 style="font-size:26px; margin:0 0 8px;">Submit anonymously</h3>
+          <p style="margin-bottom:22px;">Your name is not required. The emotion stays hidden until viewers guess or reveal it.</p>
+
+          <label>
+            Drawing title
+            <input id="titleInput" maxlength="80" placeholder="Example: Heavy Weather" />
+          </label>
+
+          <label>
+            Hidden emotion
+            <input id="emotionInput" maxlength="80" placeholder="Example: anxiety, hope, loneliness" />
+          </label>
+
+          <label>
+            Optional anonymous note
+            <textarea id="messageInput" maxlength="400" placeholder="Write a short reflection, or leave this blank."></textarea>
+          </label>
+
+          <button class="button" id="submitBtn" style="width:100%; padding:15px 18px;">Submit for Review</button>
+          <div class="helper">This version submits to Supabase. Once approved, the post appears for everyone using the website.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div>
+        <div class="label">Public Gallery</div>
+        <h2 class="section-title">Guess the feeling behind each drawing</h2>
+        <p class="lead">Only approved drawings appear here. Visitors can guess the emotion, and those guesses are saved online too.</p>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <section id="admin">
+      <div class="card" style="padding:32px;">
+        <div class="moderation-layout">
+          <div>
+            <div style="font-size:34px;">🛡</div>
+            <h2 class="section-title">Admin review queue</h2>
+            <p class="lead">New drawings stay hidden until an admin approves them. This helps keep the anonymous space safe and respectful.</p>
+
+            <div class="admin-login">
+              <input id="adminPinInput" type="password" placeholder="Admin PIN" />
+              <button class="button secondary" id="adminLoginBtn">Unlock</button>
+            </div>
+            <p class="helper">For a classroom demo, this uses a simple PIN in the code. For a real public launch, use Supabase Auth and stronger security.</p>
+          </div>
+
+          <div class="review-box">
+            <h3 style="margin-top:0;">Pending submissions</h3>
+            <div id="pendingList">
+              <p class="empty-state">Unlock admin mode to review pending drawings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Emotion Canvas — a student-friendly project for art, empathy, and anonymous emotional expression.
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    /*
+      IMPORTANT:
+      Replace these two values with your own Supabase project values.
+      You can find them in Supabase → Project Settings → API.
+    */
+    const SUPABASE_URL = "https://kmddwesifhqxtpoznmiq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImttZGR3ZXNpZmhxeHRwb3pubWlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5Njg2MzcsImV4cCI6MjA5NDU0NDYzN30.56--s0qpES858JM8XSexNxevtcCeKZHcGQE2EL-QFgI";
+
+    /*
+      For a school/demo version, you can change this PIN.
+      For a real public project, do not rely on a visible PIN in frontend code.
+    */
+    const ADMIN_PIN = "1234"; // Change this PIN if you want
+
+    const hasDatabaseConfig =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.length > 30 &&
+      !SUPABASE_URL.includes("PASTE_") &&
+      !SUPABASE_ANON_KEY.includes("PASTE_");
+
+    const supabase = hasDatabaseConfig ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const canvas = document.getElementById("drawingCanvas");
+    const ctx = canvas.getContext("2d");
+    const markerBtn = document.getElementById("markerBtn");
+    const eraserBtn = document.getElementById("eraserBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const brushSizeInput = document.getElementById("brushSize");
+    const swatches = document.getElementById("swatches");
+    const submitBtn = document.getElementById("submitBtn");
+    const galleryGrid = document.getElementById("galleryGrid");
+    const pendingList = document.getElementById("pendingList");
+    const adminPinInput = document.getElementById("adminPinInput");
+    const adminLoginBtn = document.getElementById("adminLoginBtn");
+    const connectionStatus = document.getElementById("connectionStatus");
+    const toast = document.getElementById("toast");
+
+    let isDrawing = false;
+    let tool = "marker";
+    let color = "#4f46e5";
+    let brushSize = 8;
+    let history = [];
+    let posts = [];
+    let guessesByPost = {};
+    let adminUnlocked = false;
+
+    const colorChoices = ["#111827", "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#4f46e5", "#a855f7", "#ec4899"];
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function setupCanvas() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      saveHistory();
+    }
+
+    function saveHistory() {
+      history.push(canvas.toDataURL());
+      if (history.length > 18) history.shift();
+    }
+
+    function getPos(event) {
+      const rect = canvas.getBoundingClientRect();
+      const point = event.touches ? event.touches[0] : event;
+      return {
+        x: ((point.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((point.clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function startDrawing(event) {
+      event.preventDefault();
+      isDrawing = true;
+      const pos = getPos(event);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(event) {
+      if (!isDrawing) return;
+      event.preventDefault();
+      const pos = getPos(event);
+      ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
+      ctx.lineWidth = tool === "eraser" ? brushSize * 2 : brushSize;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function stopDrawing() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      saveHistory();
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      saveHistory();
+    }
+
+    function undo() {
+      if (history.length < 2) return;
+      history.pop();
+      const img = new Image();
+      img.onload = function() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = history[history.length - 1];
+    }
+
+    function setTool(nextTool) {
+      tool = nextTool;
+      markerBtn.classList.toggle("active", tool === "marker");
+      eraserBtn.classList.toggle("active", tool === "eraser");
+    }
+
+    function renderSwatches() {
+      swatches.innerHTML = "";
+      colorChoices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "swatch" + (c === color ? " active" : "");
+        btn.style.background = c;
+        btn.addEventListener("click", () => {
+          color = c;
+          renderSwatches();
+        });
+        swatches.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
+
+    function validateDatabase() {
+      if (!hasDatabaseConfig) {
+        connectionStatus.textContent = "Database not connected yet. Add your Supabase URL and anon key in index.html.";
+        submitBtn.disabled = true;
+        return false;
+      }
+      submitBtn.disabled = false;
+      connectionStatus.textContent = "Database connected. Drawings will be saved online.";
+      return true;
+    }
+
+    async function loadPosts() {
+      if (!validateDatabase()) {
+        galleryGrid.innerHTML = `<p class="empty-state">Database is not connected yet. After setup, approved drawings from all users will appear here.</p>`;
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("drawings")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        connectionStatus.textContent = "Database error: " + error.message;
+        showToast("Could not load drawings. Check Supabase setup.");
+        return;
+      }
+
+      posts = data || [];
+      await loadGuesses();
+      renderGallery();
+      if (adminUnlocked) renderPending();
+    }
+
+    async function loadGuesses() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("guesses")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        console.error(error);
+        guessesByPost = {};
+        return;
+      }
+
+      guessesByPost = {};
+      (data || []).forEach(guess => {
+        if (!guessesByPost[guess.drawing_id]) guessesByPost[guess.drawing_id] = [];
+        guessesByPost[guess.drawing_id].push(guess);
+      });
+    }
+
+    function dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(",");
+      const mime = arr[0].match(/:(.*?);/)[1];
+      const binary = atob(arr[1]);
+      let n = binary.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = binary.charCodeAt(n);
+      return new File([u8arr], filename, { type: mime });
+    }
+
+    async function submitDrawing() {
+      if (!validateDatabase()) return;
+
+      const title = document.getElementById("titleInput").value.trim();
+      const emotion = document.getElementById("emotionInput").value.trim();
+      const message = document.getElementById("messageInput").value.trim();
+
+      if (!title || !emotion) {
+        showToast("Please add a title and hidden emotion first.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        const dataUrl = canvas.toDataURL("image/png");
+        const filename = `drawing-${Date.now()}-${Math.random().toString(16).slice(2)}.png`;
+        const file = dataUrlToFile(dataUrl, filename);
+
+        const { error: uploadError } = await supabase
+          .storage
+          .from("drawings")
+          .upload(filename, file, {
+            contentType: "image/png",
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase
+          .storage
+          .from("drawings")
+          .getPublicUrl(filename);
+
+        const imageUrl = publicUrlData.publicUrl;
+
+        const { error: insertError } = await supabase
+          .from("drawings")
+          .insert({
+            title,
+            emotion,
+            message,
+            image_url: imageUrl,
+            approved: false
+          });
+
+        if (insertError) throw insertError;
+
+        document.getElementById("titleInput").value = "";
+        document.getElementById("emotionInput").value = "";
+        document.getElementById("messageInput").value = "";
+        clearCanvas();
+
+        showToast("Submitted! Your drawing is waiting for review.");
+        await loadPosts();
+        document.getElementById("admin").scrollIntoView({ behavior: "smooth" });
+      } catch (error) {
+        console.error(error);
+        showToast("Submit failed: " + error.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit for Review";
+      }
+    }
+
+    function renderGallery() {
+      const approved = posts.filter(post => post.approved);
+
+      if (!approved.length) {
+        galleryGrid.innerHTML = `<p class="empty-state">No approved drawings yet. Submit one and approve it in the admin section.</p>`;
+        return;
+      }
+
+      galleryGrid.innerHTML = approved.map(post => {
+        const guesses = guessesByPost[post.id] || [];
+        return `
+          <article class="card art-card">
+            <div class="art-image">
+              ${post.image_url ? `<img src="${escapeHtml(post.image_url)}" alt="${escapeHtml(post.title)}">` : `<div class="placeholder-art"></div>`}
+            </div>
+            <div class="art-body">
+              <h3>${escapeHtml(post.title)}</h3>
+              ${post.message ? `<p>“${escapeHtml(post.message)}”</p>` : `<p>No message added.</p>`}
+              <div class="guess-row">
+                <input id="guess-${post.id}" maxlength="80" placeholder="Guess the emotion..." />
+                <button class="button" data-guess-id="${post.id}">Guess</button>
+              </div>
+              <div class="tags">
+                ${guesses.map(g => `<span class="tag">${escapeHtml(g.guess_text)}</span>`).join("")}
+              </div>
+              <p class="answer" id="answer-${post.id}">Original emotion: ${escapeHtml(post.emotion)}</p>
+              <button class="button secondary" style="width:100%; margin-top:16px;" data-reveal-id="${post.id}">Reveal Original Emotion</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-guess-id]").forEach(button => {
+        button.addEventListener("click", () => submitGuess(button.dataset.guessId));
+      });
+
+      document.querySelectorAll("[data-reveal-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          const answer = document.getElementById("answer-" + button.dataset.revealId);
+          answer.style.display = answer.style.display === "block" ? "none" : "block";
+        });
+      });
+    }
+
+    async function submitGuess(drawingId) {
+      if (!validateDatabase()) return;
+      const input = document.getElementById("guess-" + drawingId);
+      const guess = input.value.trim();
+      if (!guess) return;
+
+      const { error } = await supabase
+        .from("guesses")
+        .insert({
+          drawing_id: drawingId,
+          guess_text: guess
+        });
+
+      if (error) {
+        showToast("Guess failed: " + error.message);
+        return;
+      }
+
+      input.value = "";
+      showToast("Guess added.");
+      await loadPosts();
+    }
+
+    function unlockAdmin() {
+      const pin = adminPinInput.value.trim();
+      if (pin !== ADMIN_PIN) {
+        showToast("Wrong admin PIN.");
+        return;
+      }
+      adminUnlocked = true;
+      adminPinInput.value = "";
+      showToast("Admin mode unlocked.");
+      renderPending();
+    }
+
+    function renderPending() {
+      if (!adminUnlocked) {
+        pendingList.innerHTML = `<p class="empty-state">Unlock admin mode to review pending drawings.</p>`;
+        return;
+      }
+
+      const pending = posts.filter(post => !post.approved);
+
+      if (!pending.length) {
+        pendingList.innerHTML = `<p class="empty-state">No pending submissions right now.</p>`;
+        return;
+      }
+
+      pendingList.innerHTML = pending.map(post => `
+        <div class="pending-item">
+          <img src="${escapeHtml(post.image_url)}" alt="${escapeHtml(post.title)}">
+          <div>
+            <strong>${escapeHtml(post.title)}</strong>
+            <p style="margin:5px 0; color:var(--muted);">Hidden emotion: ${escapeHtml(post.emotion)}</p>
+            ${post.message ? `<p style="margin:5px 0; color:var(--muted);">${escapeHtml(post.message)}</p>` : ""}
+            <small style="color:#b45309; font-weight:900;">Waiting for approval</small>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button class="button success" data-approve-id="${post.id}">Approve</button>
+              <button class="button danger" data-delete-id="${post.id}">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll("[data-approve-id]").forEach(button => {
+        button.addEventListener("click", () => approveDrawing(button.dataset.approveId));
+      });
+
+      document.querySelectorAll("[data-delete-id]").forEach(button => {
+        button.addEventListener("click", () => deleteDrawing(button.dataset.deleteId));
+      });
+    }
+
+    async function approveDrawing(id) {
+      if (!adminUnlocked) return;
+      const { error } = await supabase
+        .from("drawings")
+        .update({ approved: true })
+        .eq("id", id);
+
+      if (error) {
+        showToast("Approve failed: " + error.message);
+        return;
+      }
+
+      showToast("Drawing approved. It is now public.");
+      await loadPosts();
+      renderPending();
+    }
+
+    async function deleteDrawing(id) {
+      if (!adminUnlocked) return;
+      const post = posts.find(p => String(p.id) === String(id));
+      const sure = confirm("Delete this drawing permanently?");
+      if (!sure) return;
+
+      const { error } = await supabase
+        .from("drawings")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        showToast("Delete failed: " + error.message);
+        return;
+      }
+
+      showToast("Drawing deleted.");
+      await loadPosts();
+      renderPending();
+    }
+
+    function subscribeToChanges() {
+      if (!supabase) return;
+      supabase
+        .channel("emotion-canvas-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "drawings" }, () => loadPosts())
+        .on("postgres_changes", { event: "*", schema: "public", table: "guesses" }, () => loadPosts())
+        .subscribe();
+    }
+
+    canvas.addEventListener("mousedown", startDrawing);
+    canvas.addEventListener("mousemove", draw);
+    canvas.addEventListener("mouseup", stopDrawing);
+    canvas.addEventListener("mouseleave", stopDrawing);
+    canvas.addEventListener("touchstart", startDrawing, { passive: false });
+    canvas.addEventListener("touchmove", draw, { passive: false });
+    canvas.addEventListener("touchend", stopDrawing);
+
+    markerBtn.addEventListener("click", () => setTool("marker"));
+    eraserBtn.addEventListener("click", () => setTool("eraser"));
+    clearBtn.addEventListener("click", clearCanvas);
+    undoBtn.addEventListener("click", undo);
+    brushSizeInput.addEventListener("input", e => brushSize = Number(e.target.value));
+    submitBtn.addEventListener("click", submitDrawing);
+    adminLoginBtn.addEventListener("click", unlockAdmin);
+
+    setupCanvas();
+    renderSwatches();
+    validateDatabase();
+    loadPosts();
+    subscribeToChanges();
+  </script>
+</body>
+</html>
